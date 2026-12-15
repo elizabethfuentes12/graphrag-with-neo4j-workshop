@@ -56,6 +56,15 @@ asynchronously. Notebook `4.2` waits for extraction and reads the records from
 the Memory service before opening another session. This shows both the
 extracted content and its processing delay.
 
+The agent uses the Strands
+[`MemoryManager`](https://strandsagents.com/docs/user-guide/sdk/memory/overview/)
+with the [AgentCore Memory Store](https://strandsagents.com/docs/integrations/memory-stores/agentcore-memory-store/):
+one `AgentCoreMemoryStore` per namespace, built by `create_agentcore_memory_stores`.
+The writable store sends each turn to AgentCore with `CreateEvent`. Before each
+model call, the manager searches the namespaces and injects matching records,
+and it gives the agent a `search_memory` tool. This needs
+`strands-agents>=1.56.0` and `bedrock-agentcore>=1.21.0`.
+
 The second session uses the same actor ID but has no conversation history. The
 Gateway has no preferences tool, so the agent retrieves the room preference
 from long-term memory.

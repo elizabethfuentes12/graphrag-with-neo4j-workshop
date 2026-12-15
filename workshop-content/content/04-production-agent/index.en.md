@@ -62,7 +62,7 @@ After deployment, configure an MCP client to connect through
 gateway_mcp = MCPClient(
     lambda: stdio_client(StdioServerParameters(
         command="uvx",
-        args=["mcp-proxy-for-aws@latest", GATEWAY_ENDPOINT_URL, "--region", "us-east-1"],
+        args=["mcp-proxy-for-aws==2.0.1", GATEWAY_ENDPOINT_URL, "--region", "us-east-1"],
         env=os.environ.copy(),
     ))
 )
@@ -94,6 +94,33 @@ Open `notebooks/04-production-agent/4.2_agentcore_memory.ipynb`.
 :::alert{type="warning" header="AWS resources created"}
 This notebook creates one AgentCore Memory resource. The resource can incur charges until you delete it.
 :::
+
+The agent connects to AgentCore Memory through the Strands `MemoryManager`,
+with one `AgentCoreMemoryStore` per long-term namespace:
+
+:::code{language=python}
+from strands.memory import MemoryManager
+from bedrock_agentcore.memory.integrations.strands.memorystore import (
+    create_agentcore_memory_stores,
+)
+
+memory_stores = create_agentcore_memory_stores(
+    memory_id=MEMORY_ID,
+    actor_id="guest-alice",
+    session_id="session-001",
+    namespaces=[
+        {"namespace": "/users/{actorId}/facts"},
+        {"namespace": "/users/{actorId}/preferences"},
+    ],
+    extraction=True,
+    region_name=REGION,
+)
+agent = Agent(model=memory_model, tools=gateway_tools, memory_manager=MemoryManager(stores=memory_stores))
+:::
+
+The first store sends each turn to AgentCore, and the memory strategies extract
+the records server-side. Before each model call, the manager searches both
+namespaces and adds matching records to the model input.
 
 **Session 1:** A guest provides a name, loyalty number, and room preference.
 
