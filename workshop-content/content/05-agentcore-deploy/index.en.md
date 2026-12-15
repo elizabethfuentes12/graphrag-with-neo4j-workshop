@@ -26,6 +26,8 @@ In Module 3.1, the agent uses one retrieval tool and calls the reservation comma
 
 Open `notebooks/05-agentcore-deploy/5.1_deploy.ipynb`.
 
+If you ran the container version of this module before, delete the old `GraphRagBookingAgent` Runtime first. The notebook updates a Runtime with that name in place.
+
 :::alert{type="warning" header="AWS resources created"}
 The notebook creates one IAM execution role, one Secrets Manager secret, one S3 bucket for the code package, and one AgentCore Runtime.
 

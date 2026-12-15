@@ -31,6 +31,8 @@ The cells that create or invoke AWS resources check `DEPLOY_READY` first. They s
 
 - Module 3.1's grounded booking agent working end to end.
 - AWS credentials with permission to create an IAM role (and pass it to AgentCore), a Secrets Manager secret, an S3 bucket, and an AgentCore Runtime. AgentCore reads the package with your credentials, so you also need `s3:GetObject` on the bucket.
+- The execution role has no S3 permissions, following the direct deploy execution role on the [AgentCore Runtime permissions page](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-permissions.html). The [Python getting-started guide](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy-python.html) also lists S3 access for the execution role, so if the Runtime cannot read the package, add `s3:GetObject` on the one package object (`arn:aws:s3:::<bucket>/<key>`) to the role.
+- If you ran the container version of this module before, delete the old `GraphRagBookingAgent` Runtime first. The notebook updates a Runtime with that name in place.
 - `uv` on the `PATH`. No Docker is needed.
 - The same four `NEO4J_*` values every other module reads from `.env`.
 
