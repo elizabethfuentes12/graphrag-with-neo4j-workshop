@@ -63,7 +63,12 @@ one `AgentCoreMemoryStore` per namespace, built by `create_agentcore_memory_stor
 The writable store sends each turn to AgentCore with `CreateEvent`. Before each
 model call, the manager searches the namespaces and injects matching records,
 and it gives the agent a `search_memory` tool. This needs
-`strands-agents>=1.56.0` and `bedrock-agentcore>=1.21.0`.
+`strands-agents>=1.56.0` and `bedrock-agentcore>=1.21.0`. If notebook `4.2`
+reports an older version, upgrade and restart the kernel:
+
+```bash
+uv pip install -U "strands-agents>=1.56.0" "bedrock-agentcore>=1.21.0"
+```
 
 The second session uses the same actor ID but has no conversation history. The
 Gateway has no preferences tool, so the agent retrieves the room preference
