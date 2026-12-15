@@ -7,12 +7,12 @@ weight: 60
 
 Nothing outside your notebook can call the grounded booking agent from Module 3. It runs in the Workshop Studio notebook kernel. The notebook environment holds the Neo4j password, and its AWS credentials authorize the Bedrock calls.
 
-In this module, you package a deployment-oriented version of the agent in a container managed by :link[Amazon Bedrock AgentCore Runtime]{href="https://aws.amazon.com/bedrock/agentcore/" external=true}. This deployment changes where the agent runs and how callers invoke it.
+In this module, you package a deployment-oriented version of the agent as a `.zip` file and deploy it to :link[Amazon Bedrock AgentCore Runtime]{href="https://aws.amazon.com/bedrock/agentcore/" external=true} with :link[direct code deployment]{href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-code-deploy.html" external=true}. No container image, Dockerfile, ECR repository, or CodeBuild project is involved. This deployment changes where the agent runs and how callers invoke it.
 
 | Module 3.1 | Module 5.1 |
 |---|---|
-| Runs in your kernel | Runs in a container AgentCore starts |
-| The notebook environment holds the Neo4j password | The Runtime holds it, injected at launch |
+| Runs in your kernel | Runs from a code package AgentCore starts |
+| The notebook environment holds the Neo4j password | AWS Secrets Manager holds it, and the Runtime reads it at first use |
 | Reachable only from Jupyter | Invoked through `InvokeAgentRuntime` by authorized AWS clients |
 | Session is your kernel's memory | Each invocation uses a caller-provided session ID |
 
@@ -27,9 +27,9 @@ In Module 3.1, the agent uses one retrieval tool and calls the reservation comma
 Open `notebooks/05-agentcore-deploy/5.1_deploy.ipynb`.
 
 :::alert{type="warning" header="AWS resources created"}
-The notebook creates one IAM execution role, one ECR repository, one CodeBuild project, and one AgentCore Runtime. The container build takes three to five minutes.
+The notebook creates one IAM execution role, one Secrets Manager secret, one S3 bucket for the code package, and one AgentCore Runtime.
 
-Runtime use, ECR image storage, and CodeBuild builds can incur AWS charges. The workshop does not delete these resources automatically. At an AWS Workshop Studio event, the account is reclaimed when the event ends. If you use your own account, remove the Runtime, ECR repository, CodeBuild project, and IAM execution role when you finish.
+Runtime use, the secret, and S3 storage can incur AWS charges. The workshop does not delete these resources automatically. At an AWS Workshop Studio event, the account is reclaimed when the event ends. If you use your own account, remove the Runtime, the code bucket, the Neo4j secret, and the IAM execution role when you finish.
 :::
 
 ```
@@ -51,16 +51,18 @@ Both tools connect directly to Neo4j from the deployed process. Neo4j enforces t
 
 ---
 
-## Prepare the Docker Build Context
+## Build the Code Package
 
-Docker copies files only from its build context. The agent needs two files outside that context:
+Direct code deployment runs a `.zip` file from Amazon S3, so the agent ships without a container. Step 2 of the notebook builds `build/deployment_package.zip` with:
 
-- `notebooks/workshop/`, the package every module shares
+- `runtime_app/booking_agent.py`, the Runtime entry point
+- the pinned `runtime_app/agent_requirements.txt`, installed as Linux ARM64 wheels for Python 3.13 with `uv pip install --python-platform aarch64-manylinux2014`
+- `notebooks/workshop/`, the package every module shares, built as a wheel with `uv build --wheel`
 - `notebooks/03-grounded-booking-agent/reservation_command.py`, the graph-enforced write path
 
-Step 2 stages both dependencies in `runtime_app/` immediately before the build. Git ignores the staged copies, and the notebook replaces them on every run. The original files remain the source of truth for each build.
+The step also writes `BUILD_INFO.txt` with the current git commit and the working tree status into the package, so the deployed code identifies its source. Git ignores `build/`, and the notebook rebuilds it on every run.
 
-The staging step builds `workshop/` as a wheel with `uv build --wheel`. It also writes `BUILD_INFO.txt` with the current git commit and the working tree status. These details remain in the image and identify the source used for the build.
+The next steps store the Neo4j connection in a Secrets Manager secret, upload the package to a private, TLS-only S3 bucket, and create the Runtime with `create_agent_runtime` and a `codeConfiguration` of `runtime="PYTHON_3_13"` and `entryPoint=["opentelemetry-instrument", "booking_agent.py"]`. The Runtime receives only the secret's ARN, and its execution role can read that one secret.
 
 ---
 

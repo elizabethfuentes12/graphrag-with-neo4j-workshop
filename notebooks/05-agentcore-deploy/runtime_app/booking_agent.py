@@ -3,7 +3,7 @@
 """Module 5 AgentCore Runtime entry point.
 
 The same grounded booking agent Module 3.1 runs in a notebook kernel, with the
-same two tools and the same rules, moved into a container that AgentCore
+same two tools and the same rules, deployed as a code package that AgentCore
 Runtime starts. Nothing about how the agent reasons changes here. What changes
 is who holds the Neo4j credentials, where the model call originates, and
 whether a caller can reach the agent without a Python interpreter.
@@ -35,6 +35,7 @@ from strands.hooks.registry import HookProvider, HookRegistry
 from strands.models import BedrockModel
 
 from reservation_command import Neo4jCommandConfig, create_reservation_request
+from workshop import contracts
 from workshop.aws_region import aws_region
 from workshop.bedrock_providers import default_model_id
 from workshop.hybrid_retrieval import (
@@ -73,19 +74,24 @@ app = BedrockAgentCoreApp()
 
 @lru_cache(maxsize=1)
 def _command_driver() -> tuple[Driver, str]:
-    """Open the reservation command's Neo4j driver once per container.
+    """Open the reservation command's Neo4j driver once per Runtime session.
 
-    Cached because AgentCore Runtime keeps a warm container across invocations,
+    Cached because AgentCore Runtime keeps a warm session across invocations,
     and a driver opened per request leaks a connection pool per request. The
     retrieval path caches its own driver the same way inside
     `hybrid_retrieval`, so the two halves of this agent hold one pool each
     rather than one pool per question asked.
 
     Raises at first use rather than at import. An import-time raise kills the
-    container during startup, which AgentCore reports as a failed deployment
+    session during startup, which AgentCore reports as a failed deployment
     with no application log line explaining which variable was missing.
     """
-    config = Neo4jCommandConfig.from_environment()
+    secret_id = os.environ.get(contracts.COMMAND_SECRET_ID_ENV)
+    config = (
+        Neo4jCommandConfig.from_secret(secret_id)
+        if secret_id
+        else Neo4jCommandConfig.from_environment()
+    )
     driver = GraphDatabase.driver(config.uri, auth=(config.username, config.password))
     return driver, config.database
 
