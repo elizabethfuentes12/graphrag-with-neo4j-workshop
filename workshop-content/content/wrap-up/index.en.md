@@ -124,6 +124,16 @@ weight: 90
 
 ---
 
+## Clean Up
+
+Modules 4 and 5 create resources that keep billing until you delete them: the Gateway, Memory, the Lambdas, the Runtime and a secret. From the `notebooks` folder, list them first, then delete them:
+
+:::code{language=bash showCopyAction=true}
+cd notebooks
+uv run python ../setup/cleanup.py
+uv run python ../setup/cleanup.py --yes
+:::
+
 ## Feedback
 
 :::alert{type="info" header="Share your experience"}

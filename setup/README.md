@@ -1,6 +1,6 @@
 # Setup
 
-This folder contains only the participant-facing setup check. Run it after the
+This folder contains the participant-facing setup check and the cleanup script. Run the check after the
 Neo4j dump has been restored, the notebook dependencies are installed, and the
 required AWS and Neo4j environment variables are set.
 
@@ -20,6 +20,10 @@ Continue to Module 1 only when it reports that all checks passed.
    changing credentials, Neo4j, AWS region, or Bedrock model access.** Verifies
    Python dependencies, the AWS identity, Neo4j connectivity and expected graph
    data, embedding access, and chat-model access.
+
+2. `cleanup.py` — **run it when you finish Modules 4 and 5.** Lists the Gateway,
+   Memory, Lambdas, Runtime, secret and IAM roles the workshop creates, and deletes
+   them with `--yes`. Without `--yes` it only lists them.
 
 Maintenance and release tooling deliberately lives under the ignored
 `workfolder/maintenance/` tree so it does not complicate the workshop setup.
