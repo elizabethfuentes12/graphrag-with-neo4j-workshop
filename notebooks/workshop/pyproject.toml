@@ -5,15 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "workshop"
 version = "0.1.0"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 dependencies = [
-    "neo4j>=5.24.0",
-    "neo4j-graphrag>=1.6.0",
-    "numpy>=2.0.0",
-    "boto3>=1.38.0",
-    "botocore>=1.38.0",
-    "python-dotenv>=1.0.0",
-    "strands-agents>=1.27.0",
+    "neo4j==6.2.0",
+    "neo4j-graphrag==1.18.0",
+    "numpy==2.4.6",
+    "boto3==1.43.75",
+    "botocore==1.43.75",
+    "python-dotenv==1.2.3",
+    "strands-agents==1.52.0",
 ]
 
 # `workshop`'s own __init__.py lives next to this file, not under a nested
