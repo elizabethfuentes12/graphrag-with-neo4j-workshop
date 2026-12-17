@@ -6,20 +6,18 @@ weight: 2
 ## Prerequisites
 
 - AWS account with admin or PowerUser access in **us-east-1**
-- Bedrock model access enabled (step 1 below)
+- An IAM identity that can invoke the Bedrock models above (step 1 below)
 - Roughly $2 of AWS spend for the resources this workshop creates
 
 ---
 
-## Step 1: Enable Bedrock Model Access
+## Step 1: Check Bedrock Access
 
-1. Open :link[Amazon Bedrock]{href="https://aws.amazon.com/bedrock/" external=true} in **us-east-1**
-2. Go to **Model access → Manage model access**
-3. Enable\:
-   - **Amazon Nova 2 Multimodal Embeddings** (`amazon.nova-2-multimodal-embeddings-v1:0`)
-   - **Claude Sonnet 5** (`us.anthropic.claude-sonnet-5`)
-   - **Titan Text Embeddings V2** (`amazon.titan-embed-text-v2:0`)
-4. Click **Save changes**
+Amazon Bedrock enables access to its serverless foundation models by default, so there is no model access page to visit. Make sure your IAM identity can call `bedrock:InvokeModel` on these models in **us-east-1**:
+
+- `amazon.nova-2-multimodal-embeddings-v1:0`
+- `us.anthropic.claude-sonnet-5`
+- `amazon.titan-embed-text-v2:0`
 
 ---
 
@@ -42,7 +40,7 @@ aws cloudformation create-stack \
   --parameters \
     ParameterKey=AssetsBucketName,ParameterValue=YOUR-BUCKET \
     ParameterKey=AssetsBucketPrefix,ParameterValue="" \
-    ParameterKey=RepoUrl,ParameterValue="https://github.com/neo4j-partners/sample-stop-ai-agent-hallucinations-workshop" \
+    ParameterKey=RepoUrl,ParameterValue="https://github.com/elizabethfuentes12/graphrag-with-neo4j-workshop" \
   --capabilities CAPABILITY_IAM \
   --region us-east-1
 :::
@@ -87,4 +85,11 @@ When finished, delete the stack to stop all charges\:
 :::code{language=bash showCopyAction=true}
 aws cloudformation delete-stack \
   --stack-name graphrag-neo4j-workshop --region us-east-1
+:::
+
+If you ran Modules 4 and 5, also delete the AgentCore and Lambda resources (see [Clean Up](../../wrap-up/)):
+
+:::code{language=bash showCopyAction=true}
+cd notebooks
+uv run python ../setup/cleanup.py --yes
 :::

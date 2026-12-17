@@ -120,7 +120,7 @@ The connection works but the dump is not there. Check that `NEO4J_DATABASE` is `
 :::
 
 :::expand{header="AccessDeniedException from Bedrock" defaultExpanded=false}
-Confirm `AWS_REGION` is `us-east-1`. All three models live there. On the Workshop Studio path model access is pre-enabled; on your own account, enable the three models listed above under **Model access** in the Bedrock console.
+Confirm `AWS_REGION` is `us-east-1`. All three models live there. On the Workshop Studio path model access is pre-enabled; on your own account, make sure your IAM identity can call `bedrock:InvokeModel` on the three models listed above. Bedrock enables model access by default, so there is no console toggle to flip.
 :::
 
 :::expand{header="NoCredentialsError" defaultExpanded=false}
