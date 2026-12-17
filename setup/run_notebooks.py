@@ -20,7 +20,7 @@ Two things this deliberately does:
   workshop is what this script does, so point it at a graph you are willing to
   have written to.
 - **It does not create AWS resources unless asked.** Modules 4 and 5 create
-  Gateways, Lambda functions, IAM roles, secrets, and an ECR repository, and
+  Gateways, Lambda functions, IAM roles, secrets, and an S3 code bucket, and
   they are opt-in behind `--include-deploy` for that reason. Everything else
   only reads from Bedrock.
 

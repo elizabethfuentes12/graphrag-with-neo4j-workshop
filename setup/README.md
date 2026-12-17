@@ -22,8 +22,8 @@ Continue to Module 1 only when it reports that all checks passed.
    data, embedding access, and chat-model access.
 
 2. `cleanup.py` — **run it when you finish Modules 4 and 5.** Lists the Gateway,
-   Memory, Lambdas, Runtime, secret and IAM roles the workshop creates, and deletes
-   them with `--yes`. Without `--yes` it only lists them.
+   Memory, Lambdas, Runtime, secrets, code bucket and IAM roles the workshop creates, and deletes
+   the ones tagged `WorkshopResource=graphrag-with-neo4j` with `--yes`. Without `--yes` it only lists them.
 
 Maintenance and release tooling deliberately lives under the ignored
 `workfolder/maintenance/` tree so it does not complicate the workshop setup.
